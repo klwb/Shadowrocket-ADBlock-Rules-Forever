@@ -103,7 +103,11 @@ for conf_name in ([args.only] if args.only else confs_names):
     template = file_template.read()
   
     if conf_name != 'sr_ad_only':
-        template = str_head + template + str_foot
+        head = str_head
+        if conf_name == 'sr_passwall_like':
+            # 仅此配置在加密 DNS 无响应时回退到当前网络的系统 DNS。
+            head = head.replace('[Rule]', 'fallback-dns-server = system\n[Rule]', 1)
+        template = head + template + str_foot
 
     file_output = open('../'+conf_name+'.conf', 'w', encoding='utf-8')
 
